@@ -19,6 +19,12 @@ const val DIALPAD_VIBRATION = "dialpad_vibration"
 const val DIALPAD_BEEPS = "dialpad_beeps"
 const val HIDE_DIALPAD_NUMBERS = "hide_dialpad_numbers"
 const val ALWAYS_SHOW_FULLSCREEN = "always_show_fullscreen"
+const val SIMULATED_CALL_MODE = "simulated_call_mode"
+const val SIMULATED_CALLS = "simulated_calls"
+const val SIMULATED_CALL_NEXT_ID = "simulated_call_next_id"
+
+/** Local-only simulated call ids (never written to system CallLog). */
+const val SIMULATED_CALL_ID_BASE = -2_000_000_000
 
 const val ALL_TABS_MASK = TAB_CONTACTS or TAB_FAVORITES or TAB_CALL_HISTORY
 

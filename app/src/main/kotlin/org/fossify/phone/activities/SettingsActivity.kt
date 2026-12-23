@@ -102,6 +102,7 @@ class SettingsActivity : SimpleActivity() {
         setupDefaultTab()
         setupOnContactClick()
         setupDialPadOpen()
+        setupSimulatedCallMode()
         setupGroupSubsequentCalls()
         setupStartNameWithSurname()
         setupFormatPhoneNumbers()
@@ -282,6 +283,16 @@ class SettingsActivity : SimpleActivity() {
             settingsOpenDialpadAtLaunchHolder.setOnClickListener {
                 settingsOpenDialpadAtLaunch.toggle()
                 config.openDialPadAtLaunch = settingsOpenDialpadAtLaunch.isChecked
+            }
+        }
+    }
+
+    private fun setupSimulatedCallMode() {
+        binding.apply {
+            settingsSimulatedCallMode.isChecked = config.simulatedCallMode
+            settingsSimulatedCallModeHolder.setOnClickListener {
+                settingsSimulatedCallMode.toggle()
+                config.simulatedCallMode = settingsSimulatedCallMode.isChecked
             }
         }
     }
