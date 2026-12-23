@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/simulated_call_holder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/activity_margin">
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/simulated_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:alpha="0.7"
+        android:text="@string/simulated_call_badge"
+        android:textSize="@dimen/bigger_text_size"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/simulated_avatar"
+        android:layout_width="@dimen/caller_avatar_max_size"
+        android:layout_height="@dimen/caller_avatar_max_size"
+        android:layout_marginTop="@dimen/activity_margin"
+        android:background="@drawable/circle_background"
+        android:contentDescription="@null"
+        android:padding="@dimen/activity_margin"
+        android:src="@drawable/ic_person_vector"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/simulated_badge" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/simulated_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/bigger_margin"
+        android:gravity="center"
+        android:textSize="@dimen/caller_name_text_size"
+        android:textDirection="firstStrongLtr"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/simulated_avatar"
+        tools:text="Name" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/simulated_number"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/normal_margin"
+        android:gravity="center"
+        android:textSize="@dimen/call_status_text_size"
+        android:textDirection="firstStrongLtr"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/simulated_name"
+        tools:text="+91 98765 43210" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/simulated_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/normal_margin"
+        android:alpha="0.8"
+        android:text="@string/dialing"
+        android:textSize="@dimen/call_status_text_size"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/simulated_number" />
+
+    <ImageView
+        android:id="@+id/simulated_end_call"
+        android:layout_width="@dimen/dialpad_button_size"
+        android:layout_height="@dimen/dialpad_button_size"
+        android:layout_marginBottom="@dimen/activity_margin"
+        android:background="@drawable/circle_background"
+        android:contentDescription="@string/end_call"
+        android:padding="@dimen/medium_margin"
+        android:src="@drawable/ic_phone_down_red_vector"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

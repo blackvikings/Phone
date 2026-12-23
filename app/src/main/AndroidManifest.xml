@@ -154,6 +154,14 @@
         </activity>
 
         <activity
+            android:name=".activities.SimulatedCallActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:label="@string/simulated_call_badge"
+            android:screenOrientation="portrait"
+            android:excludeFromRecents="true" />
+
+        <activity
             android:name=".activities.DialerActivity"
             android:configChanges="orientation"
             android:exported="true"

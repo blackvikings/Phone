@@ -488,6 +488,10 @@ class RecentCallsAdapter(
                     nameToShow = SpannableString("$name - ${call.specificType}")
                 }
 
+                if (call.isSimulated) {
+                    nameToShow = SpannableString("$nameToShow (${activity.getString(R.string.simulated_call_label)})")
+                }
+
                 if (call.groupedCalls != null) {
                     nameToShow = SpannableString("$nameToShow (${call.groupedCalls.size})")
                 }
@@ -658,6 +662,7 @@ class RecentCallsDiffCallback : DiffUtil.ItemCallback<CallLogItem>() {
                         oldItem.specificNumber == newItem.specificNumber &&
                         oldItem.specificType == newItem.specificType &&
                         oldItem.isUnknownNumber == newItem.isUnknownNumber &&
+                        oldItem.isSimulated == newItem.isSimulated &&
                         oldItem.groupedCalls?.size == newItem.groupedCalls?.size
             }
 

@@ -1,5 +1,6 @@
 package org.fossify.phone.services
 
+import android.net.Uri
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
@@ -8,12 +9,14 @@ import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.helpers.PERMISSION_POST_NOTIFICATIONS
 import org.fossify.phone.activities.CallActivity
 import org.fossify.phone.extensions.config
+import org.fossify.phone.extensions.getCallDuration
 import org.fossify.phone.extensions.isOutgoing
 import org.fossify.phone.extensions.keyguardManager
 import org.fossify.phone.extensions.powerManager
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.CallNotificationManager
 import org.fossify.phone.helpers.NoCall
+import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.Events
 import org.greenrobot.eventbus.EventBus
 
@@ -68,6 +71,16 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         call.unregisterCallback(callListener)
+
+        // Sync talk time into system CallLog so apps like JioSmartFSM can read duration.
+        val durationSeconds = call.getCallDuration()
+        val phoneNumber = try {
+            call.details?.handle?.let { Uri.decode(it.toString()).removePrefix("tel:") }
+        } catch (_: Exception) {
+            null
+        }
+        RecentsHelper(this).syncCallDurationToSystemLog(phoneNumber, durationSeconds)
+
         val wasPrimaryCall = call == CallManager.getPrimaryCall()
         CallManager.onCallRemoved(call)
         if (CallManager.getPhoneState() == NoCall) {

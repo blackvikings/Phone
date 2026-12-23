@@ -286,7 +286,11 @@ class RecentsHelper(private val context: Context) {
 
     fun removeRecentCalls(ids: List<Int>, callback: () -> Unit) {
         ensureBackgroundThread {
-            ids.chunked(30).forEach { chunk ->
+            val simulatedHelper = SimulatedCallsHelper(context)
+            val systemIds = ids.filterNot { simulatedHelper.isSimulatedId(it) }
+            simulatedHelper.removeByIds(ids)
+
+            systemIds.chunked(30).forEach { chunk ->
                 val selection = "${Calls._ID} IN (${getQuestionMarks(chunk.size)})"
                 val selectionArgs = chunk.map { it.toString() }.toTypedArray()
                 context.contentResolver.delete(contentUri, selection, selectionArgs)
@@ -328,5 +332,104 @@ class RecentsHelper(private val context: Context) {
                 }
             }
         }
+    }
+
+    /**
+     * Ensures the system call log has the real talk duration so third-party apps
+     * (e.g. CRM / field-force apps that read CallLog) can show it correctly.
+     * Retries because OEMs often insert the log row slightly after disconnect.
+     */
+    fun syncCallDurationToSystemLog(phoneNumber: String?, durationSeconds: Int) {
+        if (durationSeconds <= 0) {
+            return
+        }
+        if (!context.hasPermission(PERMISSION_READ_CALL_LOG) || !context.hasPermission(PERMISSION_WRITE_CALL_LOG)) {
+            return
+        }
+
+        ensureBackgroundThread {
+            val delaysMs = longArrayOf(0L, 800L, 2000L, 4000L)
+            for (delay in delaysMs) {
+                if (delay > 0L) {
+                    try {
+                        Thread.sleep(delay)
+                    } catch (_: InterruptedException) {
+                        return@ensureBackgroundThread
+                    }
+                }
+                if (updateMatchingCallLogDuration(phoneNumber, durationSeconds)) {
+                    return@ensureBackgroundThread
+                }
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun updateMatchingCallLogDuration(phoneNumber: String?, durationSeconds: Int): Boolean {
+        val minDate = System.currentTimeMillis() - 15 * 60 * 1000L
+        val projection = arrayOf(Calls._ID, Calls.NUMBER, Calls.DURATION, Calls.DATE, Calls.TYPE)
+        val cursor = try {
+            context.contentResolver.query(
+                contentUri,
+                projection,
+                "${Calls.DATE} > ?",
+                arrayOf(minDate.toString()),
+                "${Calls.DATE} DESC"
+            )
+        } catch (_: Exception) {
+            null
+        } ?: return false
+
+        cursor.use {
+            if (!it.moveToFirst()) {
+                return false
+            }
+
+            do {
+                val type = it.getIntValue(Calls.TYPE)
+                // Skip non-talked call types (missed/rejected/blocked=6 on API 29+)
+                if (type == Calls.MISSED_TYPE || type == Calls.REJECTED_TYPE || type == 6) {
+                    continue
+                }
+
+                val logNumber = it.getStringValueOrNull(Calls.NUMBER).orEmpty()
+                val numbersMatch = when {
+                    phoneNumber.isNullOrBlank() -> true
+                    logNumber.isBlank() -> false
+                    else -> {
+                        @Suppress("DEPRECATION")
+                        PhoneNumberUtils.compare(phoneNumber, logNumber) ||
+                            phoneNumber.takeLast(COMPARABLE_PHONE_NUMBER_LENGTH) ==
+                            logNumber.takeLast(COMPARABLE_PHONE_NUMBER_LENGTH)
+                    }
+                }
+                if (!numbersMatch) {
+                    continue
+                }
+
+                val existingDuration = it.getIntValue(Calls.DURATION)
+                if (existingDuration >= durationSeconds) {
+                    return true
+                }
+
+                val id = it.getIntValue(Calls._ID)
+                val values = ContentValues().apply {
+                    put(Calls.DURATION, durationSeconds)
+                }
+                val updated = try {
+                    context.contentResolver.update(
+                        contentUri,
+                        values,
+                        "${Calls._ID} = ?",
+                        arrayOf(id.toString())
+                    )
+                } catch (_: Exception) {
+                    0
+                }
+                return updated > 0
+            } while (it.moveToNext())
+        }
+
+        return false
     }
 }

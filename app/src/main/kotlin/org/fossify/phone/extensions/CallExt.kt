@@ -20,6 +20,7 @@ import org.fossify.commons.helpers.PERMISSION_READ_PHONE_STATE
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.activities.DialerActivity
+import org.fossify.phone.activities.SimulatedCallActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.dialogs.SelectSIMDialog
 
@@ -27,6 +28,11 @@ fun SimpleActivity.startCallIntent(
     recipient: String,
     forceSimSelector: Boolean = false
 ) {
+    if (config.simulatedCallMode) {
+        SimulatedCallActivity.start(this, recipient)
+        return
+    }
+
     if (isDefaultDialer()) {
         getHandleToUse(
             intent = null,
